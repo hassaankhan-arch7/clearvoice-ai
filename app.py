@@ -27,30 +27,312 @@ st.set_page_config(page_title="ClearVoice AI", page_icon="🎙️", layout="wide
 WORK_ROOT = Path(os.environ.get("CLEARVOICE_WORKDIR", tempfile.gettempdir())) / "clearvoice_work"
 PAGES = ["🏠 Dashboard", "⬆️ Upload & Record", "🎛️ Workspace", "🔍 Compare", "📥 Download Center", "⚙️ About & Settings"]
 
+
 CSS = """
 <style>
-.block-container {padding-top: 1.6rem; max-width: 1250px;}
-.cv-hero {background: linear-gradient(135deg,#1b1450 0%,#2a1d7a 45%,#0e6b8f 100%);
-  border-radius: 18px; padding: 28px 32px; margin-bottom: 18px; border: 1px solid #ffffff1a;}
-.cv-hero h1 {margin:0; font-size: 2.1rem; color:#fff;}
-.cv-hero p {margin:6px 0 0; color:#d6dcff; font-size:1.02rem;}
-.cv-card {background:#121829; border:1px solid #232c47; border-radius:14px; padding:16px 18px; margin-bottom:12px;}
-.cv-tag {display:inline-block; padding:2px 10px; border-radius:999px; font-size:.75rem; font-weight:600; margin-right:6px;}
-.cv-ai {background:#2b1d6e; color:#c9bbff; border:1px solid #6a52ff;}
-.cv-dsp {background:#10303a; color:#9fe3f5; border:1px solid #1e8ca8;}
-.cv-table {width:100%; border-collapse:collapse; font-size:.9rem;}
-.cv-table th {text-align:left; background:#121829; color:#c9d0f0; padding:8px 10px; border-bottom:1px solid #2d3858;}
-.cv-table td {padding:7px 10px; border-bottom:1px solid #1c2440;}
-div[data-testid="stMetric"] {background:#121829; border:1px solid #232c47; border-radius:14px; padding:12px 16px;}
-section[data-testid="stSidebar"] {border-right: 1px solid #232c47;}
-.stButton>button, .stDownloadButton>button {border-radius:10px; font-weight:600;}
+:root {
+    --bg: #090b10;
+    --surface: #11151d;
+    --surface2: #171d28;
+    --border: #252d3b;
+    --text: #f4f7fb;
+    --muted: #929eaf;
+    --blue: #568cff;
+    --blue2: #3675ed;
+}
+
+/* App background */
+.stApp {
+    background:
+        radial-gradient(ellipse at 50% -15%, #17243a 0%, transparent 48%),
+        var(--bg);
+    color: var(--text);
+}
+
+/* Main layout */
+.block-container {
+    max-width: 1180px;
+    padding-top: 2.3rem;
+    padding-bottom: 4rem;
+}
+
+/* Typography */
+html, body, [class*="css"] {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+h1, h2, h3, h4 {
+    color: var(--text) !important;
+    letter-spacing: -0.7px;
+}
+
+p, label, .stMarkdown {
+    color: #b5bfce;
+}
+
+/* Premium hero */
+.cv-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #141d2b, #101722 65%, #13223a);
+    border: 1px solid #2b3a50;
+    border-radius: 22px;
+    padding: 34px 36px;
+    margin: 0 0 28px 0;
+    box-shadow: 0 18px 60px #00000030;
+}
+
+.cv-hero:after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    right: -80px;
+    top: -120px;
+    border-radius: 50%;
+    background: #4285ff;
+    filter: blur(100px);
+    opacity: .22;
+}
+
+.cv-hero h1 {
+    position: relative;
+    z-index: 1;
+    color: #ffffff !important;
+    font-size: 2.35rem;
+    font-weight: 750;
+    letter-spacing: -1.6px;
+    margin: 0;
+}
+
+.cv-hero p {
+    position: relative;
+    z-index: 1;
+    color: #aab8cc;
+    font-size: 1rem;
+    margin: 10px 0 0;
+}
+
+/* Cards */
+.cv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 20px;
+    margin-bottom: 14px;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.cv-card:hover {
+    border-color: #405675;
+    transform: translateY(-2px);
+}
+
+/* Metrics */
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #151c28, #10151e);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 17px 19px;
+    transition: border-color .2s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #426da8;
+}
+
+div[data-testid="stMetricLabel"] {
+    color: var(--muted) !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button {
+    background: #1a2433;
+    color: #eaf1ff;
+    border: 1px solid #34445a;
+    border-radius: 11px;
+    min-height: 42px;
+    font-weight: 600;
+    transition: all .2s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #24354c;
+    border-color: #6098f7;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.stButton > button[kind="primary"] {
+    background: linear-gradient(120deg, #3479ef, #5a8fff);
+    border: 0;
+    color: white;
+    box-shadow: 0 5px 20px #3479ef30;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: linear-gradient(120deg, #2868dc, #4b80ed);
+    box-shadow: 0 7px 25px #3479ef45;
+}
+
+/* Inputs */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {
+    background: #121923;
+    border-color: #303b4b;
+    border-radius: 10px;
+    color: white;
+}
+
+.stSlider [data-baseweb="slider"] {
+    color: var(--blue);
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] {
+    background: #111823;
+    border: 1px dashed #435875;
+    border-radius: 17px;
+    padding: 18px;
+    transition: border-color .2s ease;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: #6c9df5;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #0c1119;
+    border-right: 1px solid #252e3b;
+}
+
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.8rem;
+}
+
+section[data-testid="stSidebar"] .stRadio label {
+    background: transparent;
+    border-radius: 9px;
+    padding: 7px 9px;
+}
+
+section[data-testid="stSidebar"] .stRadio label:hover {
+    background: #192333;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: transparent;
+    border-radius: 9px 9px 0 0;
+    color: #9eabbc;
+    padding: 10px 15px;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--blue) !important;
+}
+
+/* Tables */
+.cv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+    background: #111720;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.cv-table th {
+    text-align: left;
+    background: #1a2432;
+    color: #dce7f7;
+    padding: 12px;
+    border-bottom: 1px solid #303b4b;
+}
+
+.cv-table td {
+    color: #b9c4d3;
+    padding: 11px 12px;
+    border-bottom: 1px solid #222c39;
+}
+
+/* Audio players */
+audio {
+    width: 100%;
+    border-radius: 12px;
+}
+
+/* Tags */
+.cv-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: .73rem;
+    font-weight: 650;
+    margin-right: 6px;
+}
+
+.cv-ai {
+    background: #172d4d;
+    color: #83b5ff;
+    border: 1px solid #315b91;
+}
+
+.cv-dsp {
+    background: #18332f;
+    color: #7ed9bb;
+    border: 1px solid #326a5c;
+}
+
+/* Dividers and expanders */
+hr {
+    border-color: #283241 !important;
+}
+
+details {
+    background: #111720;
+    border: 1px solid #283241;
+    border-radius: 12px;
+}
+
+/* Hide Streamlit branding */
+#MainMenu, footer {
+    visibility: hidden;
+}
+
+/* Mobile */
 @media (max-width: 768px) {
-  .block-container {padding: 1rem .7rem;}
-  .cv-hero {padding: 18px 16px;} .cv-hero h1 {font-size:1.5rem;}
+    .block-container {
+        padding: 1.2rem .8rem 3rem;
+    }
+    .cv-hero {
+        padding: 24px 20px;
+        border-radius: 16px;
+    }
+    .cv-hero h1 {
+        font-size: 1.8rem;
+    }
 }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
+
 
 
 
