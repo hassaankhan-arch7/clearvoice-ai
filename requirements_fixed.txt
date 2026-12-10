@@ -1,0 +1,18 @@
+# ClearVoice AI — CPU deployment (Python 3.11 recommended)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Keep PyTorch and TorchAudio on matching versions.
+torch==2.2.2
+torchaudio==2.2.2
+
+# DeepFilterNet version with the torch._six compatibility fix.
+deepfilternet==0.5.6
+
+numpy==1.26.4
+scipy==1.13.1
+librosa==0.10.2.post1
+soundfile==0.12.1
+pandas==2.2.2
+plotly==5.24.1
+loguru==0.7.2
+streamlit>=1.47,<2
